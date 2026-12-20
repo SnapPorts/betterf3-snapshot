@@ -43,7 +43,7 @@ public abstract class KeyboardMixin {
                 this.minecraft
                         .options
                         .simulationDistance()
-                        .set(Mth.clamp(
+                        .set(Math.clamp(
                                 (this.minecraft.options.simulationDistance().get() + (event.hasShiftDown() ? -1 : 1)),
                                 5,
                                 32));
@@ -54,7 +54,7 @@ public abstract class KeyboardMixin {
                 this.minecraft
                         .options
                         .renderDistance()
-                        .set(Mth.clamp(
+                        .set(Math.clamp(
                                 (this.minecraft.options.renderDistance().get() + (event.hasShiftDown() ? -1 : 1)),
                                 2,
                                 32));

@@ -32,35 +32,31 @@ public abstract class FabricDebugMixin {
     private Font font;
 
     /**
-     * Renders the text on either the left or right side of the screen, depending on the {@code bl} parameter.
+     * Renders BetterF3 debug text on the left and right sides of the screen.
      *
-     * @param graphics    Draw Context
-     * @param lines       List of strings
-     * @param alignLeft   If {@code true}, renders on the left side; if {@code false}, renders on the right side.
-     * @param width       Screen width
-     * @param ci          Callback info
+     * @param graphics Draw Context
+     * @param ci       Callback info
      */
-    @Inject(method = "extractLines", at = @At("HEAD"), cancellable = true)
-    public void drawText(
-            final GuiGraphicsExtractor graphics,
-            final List<String> lines,
-            final boolean alignLeft,
-            final int width,
-            final CallbackInfo ci) {
-
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+    public void drawText(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
         if (GeneralOptions.disableMod || !this.minecraft.debugEntries.isOverlayVisible()) {
             return;
         }
-
-        if (alignLeft) {
-            final List<Component> leftList =
-                    DebugRenderer.newText(this.minecraft, true, lines, Collections.emptyList());
-            DebugRenderer.drawLeftText(leftList, graphics, this.minecraft, this.font, null);
-        } else {
-            final List<Component> rightList =
-                    DebugRenderer.newText(this.minecraft, false, Collections.emptyList(), lines);
-            DebugRenderer.drawRightText(rightList, graphics, this.minecraft, this.font, null);
+        if (!this.minecraft.isGameLoadFinished()
+                || (this.minecraft.gui.hud.isHidden() && this.minecraft.gui.screen() == null)) {
+            return;
         }
+
+        graphics.pose().pushMatrix();
+        graphics.pose().scale((float) GeneralOptions.fontScale, (float) GeneralOptions.fontScale);
+        final List<Component> leftList =
+                DebugRenderer.newText(this.minecraft, true, Collections.emptyList(), Collections.emptyList());
+        DebugRenderer.drawLeftText(leftList, graphics, this.minecraft, this.font, null);
+
+        final List<Component> rightList =
+                DebugRenderer.newText(this.minecraft, false, Collections.emptyList(), Collections.emptyList());
+        DebugRenderer.drawRightText(rightList, graphics, this.minecraft, this.font, null);
+        graphics.pose().popMatrix();
 
         ci.cancel();
     }

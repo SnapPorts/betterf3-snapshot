@@ -11,10 +11,10 @@ import me.cominixo.betterf3.config.GeneralOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
-import net.minecraft.client.gui.components.debug.DebugEntryNoop;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -40,10 +40,7 @@ public abstract class DebugMixin {
     private Minecraft minecraft;
 
     @Unique
-    private static final Identifier BETTERF3_RESOURCE = DebugScreenEntries.register("betterf3", new DebugEntryNoop());
-
-    @Unique
-    private static final List<Identifier> BETTERF3_LIST = List.of(BETTERF3_RESOURCE);
+    private static final List<ResourceKey<DebugScreenEntry>> BETTERF3_LIST = List.of(DebugScreenEntries.FPS);
 
     @Unique
     private boolean betterf3$posePushed;
@@ -78,7 +75,7 @@ public abstract class DebugMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;getCurrentlyEnabled()Ljava/util/Collection;"))
-    private Collection<Identifier> currentlyEnabled(final DebugScreenEntryList instance) {
+    private Collection<ResourceKey<DebugScreenEntry>> currentlyEnabled(final DebugScreenEntryList instance) {
         if (!GeneralOptions.disableMod && this.minecraft.debugEntries.isOverlayVisible()) {
             return BETTERF3_LIST;
         }

@@ -47,16 +47,12 @@ public class SoundModule extends BaseModule {
      */
     public void update(final Minecraft client) {
 
-        final String debugString = client.getSoundManager().getChannelDebugString();
-        final String[] staticHandlerList = debugString
-                .substring(8)
-                .substring(0, debugString.indexOf(" "))
-                .replace(" +", "")
-                .split("/");
-        final String[] streamingHandlerList = debugString
-                .substring(debugString.indexOf("+") + 1)
-                .replace(" ", "")
-                .split("/");
+        final var soundFact = new net.minecraft.client.gui.components.debug.DebugFact();
+        client.getSoundManager().fillChannelDebug(soundFact);
+        final String debugString = soundFact.result().getString();
+        final java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(\\d+)/(\\d+)").matcher(debugString);
+        final String[] staticHandlerList = matcher.find() ? new String[]{matcher.group(1), matcher.group(2)} : new String[]{"0", "0"};
+        final String[] streamingHandlerList = matcher.find() ? new String[]{matcher.group(1), matcher.group(2)} : new String[]{"0", "0"};
 
         final String playing = I18n.get("text.betterf3.line.playing");
         final String maximum = I18n.get("text.betterf3.line.maximum");
